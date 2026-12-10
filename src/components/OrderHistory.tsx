@@ -3,7 +3,10 @@
 import { useMemo, useState } from "react";
 import { ShipOrderForm } from "@/components/ShipOrderForm";
 import { formatINR } from "@/lib/utils";
-import { displayOrderRef } from "@/lib/order-number";
+
+function displayOrderRef(order: { id: string; orderNumber?: string | null }) {
+  return order.orderNumber || order.id;
+}
 
 export type AdminOrderItem = {
   id: string;
