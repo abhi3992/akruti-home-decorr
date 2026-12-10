@@ -10,14 +10,13 @@ import { SiteImageUploader } from "@/components/SiteImageUploader";
 import { SiteContentForm } from "@/components/SiteContentForm";
 import { AdminTabs } from "@/components/AdminTabs";
 import { RestoreProductButton } from "@/components/RestoreProductButton";
-import { ShipOrderForm } from "@/components/ShipOrderForm";
 import type { SiteImageKey } from "@/lib/site-content";
-import { displayOrderRef } from "@/lib/order-number";
 import { sendShippedEmail } from "@/lib/notify";
 import { formatLineLabel } from "@/lib/name-print";
 import { CatalogManager } from "@/components/CatalogManager";
 import { TrafficInsights } from "@/components/TrafficInsights";
 import { PruneBlobsButton } from "@/components/PruneBlobsButton";
+import { OrderHistory } from "@/components/OrderHistory";
 import { getCatalog, categoryLabelFromCatalog, subcategoryLabel } from "@/lib/catalog";
 
 export const dynamic = "force-dynamic";
@@ -37,7 +36,6 @@ export default async function AdminDashboard() {
     }),
     prisma.order.findMany({
       orderBy: { createdAt: "desc" },
-      take: 20,
       include: { items: { include: { product: true } } },
     }),
     getSiteImages(),
@@ -203,106 +201,36 @@ export default async function AdminDashboard() {
   );
 
   const ordersPanel = (
-    <section>
-      <h2 className="font-[family-name:var(--font-display)] text-2xl">
-        Recent orders
-      </h2>
-      <ul className="mt-6 space-y-4">
-        {orders.map((o) => (
-          <li
-            key={o.id}
-            className="border border-[var(--line)] bg-[var(--surface)] p-4 text-sm"
-          >
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0 flex-1">
-                <p className="font-medium tracking-wide text-[var(--accent)]">
-                  {displayOrderRef(o)}
-                </p>
-                <p className="mt-1 font-medium">
-                  {o.customerName}{" "}
-                  <span className="font-normal text-[var(--muted)]">
-                    · {formatINR(o.totalInPaise)} ·{" "}
-                    {o.status.replace(/_/g, " ")}
-                  </span>
-                </p>
-                <p className="mt-1 text-[var(--muted)]">
-                  <a
-                    href={`tel:${o.customerPhone}`}
-                    className="hover:text-[var(--accent)]"
-                  >
-                    {o.customerPhone}
-                  </a>
-                  {" · "}
-                  <a
-                    href={`mailto:${o.customerEmail}`}
-                    className="hover:text-[var(--accent)]"
-                  >
-                    {o.customerEmail}
-                  </a>
-                </p>
-                <p className="mt-1 text-xs text-[var(--muted)]">
-                  {o.addressLine1}
-                  {o.addressLine2 ? `, ${o.addressLine2}` : ""}, {o.city},{" "}
-                  {o.state} {o.pincode}
-                </p>
-                <ul className="mt-2 space-y-0.5 text-xs text-[var(--muted)]">
-                  {o.items.map((item) => (
-                    <li key={item.id}>
-                      {item.product?.name || "Product"} · {item.size}
-                      {item.sheetFit === "elastic"
-                        ? " · Elastic fitted"
-                        : item.sheetFit === "deep"
-                          ? " · Deep Elastic Fitted"
-                          : item.sheetFit === "flat"
-                            ? " · Flat bedsheet"
-                            : ""}
-                      {item.mattress ? ` · Mattress ${item.mattress}` : ""}
-                      {item.customName
-                        ? ` · Name: “${item.customName}”`
-                        : ""}{" "}
-                      × {item.quantity} ·{" "}
-                      {formatINR(item.unitPricePaise * item.quantity)}
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-2 text-[10px] text-[var(--muted)]">
-                  {o.createdAt.toLocaleString("en-IN")}
-                </p>
-                {o.trackingId || o.trackingUrl ? (
-                  <p className="mt-2 text-xs text-[var(--muted)]">
-                    Tracking:{" "}
-                    <span className="text-[var(--ink)]">{o.trackingId}</span>
-                    {o.trackingUrl ? (
-                      <>
-                        {" · "}
-                        <a
-                          href={o.trackingUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-[var(--accent)] hover:underline"
-                        >
-                          Open link
-                        </a>
-                      </>
-                    ) : null}
-                  </p>
-                ) : null}
-                <ShipOrderForm
-                  orderId={o.id}
-                  shareAction={shareTracking}
-                  initialTrackingId={o.trackingId || ""}
-                  initialTrackingUrl={o.trackingUrl || ""}
-                  alreadyShipped={o.status === "shipped"}
-                />
-              </div>
-            </div>
-          </li>
-        ))}
-        {orders.length === 0 && (
-          <p className="text-[var(--muted)]">No orders yet.</p>
-        )}
-      </ul>
-    </section>
+    <OrderHistory
+      shareAction={shareTracking}
+      orders={orders.map((o) => ({
+        id: o.id,
+        orderNumber: o.orderNumber,
+        customerName: o.customerName,
+        customerEmail: o.customerEmail,
+        customerPhone: o.customerPhone,
+        addressLine1: o.addressLine1,
+        addressLine2: o.addressLine2,
+        city: o.city,
+        state: o.state,
+        pincode: o.pincode,
+        status: o.status,
+        totalInPaise: o.totalInPaise,
+        trackingId: o.trackingId,
+        trackingUrl: o.trackingUrl,
+        createdAt: o.createdAt.toISOString(),
+        items: o.items.map((item) => ({
+          id: item.id,
+          size: item.size,
+          quantity: item.quantity,
+          unitPricePaise: item.unitPricePaise,
+          customName: item.customName,
+          sheetFit: item.sheetFit,
+          mattress: item.mattress,
+          productName: item.product?.name || "Product",
+        })),
+      }))}
+    />
   );
 
   return (
