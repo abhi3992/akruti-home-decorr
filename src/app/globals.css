@@ -1,13 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #faf8f5;
-  --surface: #ffffff;
-  --ink: #2c241b;
-  --muted: #6b6258;
-  --line: #e8e2d9;
-  --accent: #9a5a3a;
-  --accent-soft: #c47a55;
+  --bg: #f4f0e8;
+  --surface: #fbf8f3;
+  --ink: #1c1612;
+  --ivory: #f7f3ec;
+  --muted: #6d645b;
+  --line: #e4dacb;
+  --accent: #8a6840;
+  --accent-soft: #b08958;
+  --gold: #c4a36a;
   --sage: #6f7a63;
   /* aliases used by older cart/checkout styles */
   --copper: var(--accent);
@@ -43,15 +45,19 @@ html {
 }
 
 body {
-  background: var(--bg);
+  background:
+    radial-gradient(1100px 420px at 50% -8%, color-mix(in srgb, var(--gold) 16%, transparent), transparent 62%),
+    var(--bg);
   color: var(--ink);
   font-family: var(--font-body), system-ui, sans-serif;
+  font-weight: 400;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--accent) 25%, white);
+  background: color-mix(in srgb, var(--gold) 45%, white);
+  color: var(--ink);
 }
 
 @layer base {
@@ -63,9 +69,9 @@ body {
 
 .container-x {
   width: 100%;
-  max-width: 72rem;
+  max-width: 76rem;
   margin-inline: auto;
-  padding-inline: 1rem;
+  padding-inline: 1.15rem;
 }
 
 @media (min-width: 480px) {
@@ -82,20 +88,22 @@ body {
 
 .announcement {
   background: var(--ink);
-  color: #fff;
-  font-size: 0.65rem;
-  letter-spacing: 0.1em;
+  color: #eadcc4;
+  font-size: 0.58rem;
+  font-weight: 400;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   text-align: center;
-  padding: 0.5rem 0.75rem;
+  padding: 0.38rem 1rem;
   line-height: 1.4;
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
 }
 
 @media (min-width: 768px) {
   .announcement {
-    font-size: 0.75rem;
-    letter-spacing: 0.12em;
-    padding: 0.55rem 1rem;
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    padding: 0.42rem 1.25rem;
   }
 }
 
@@ -103,17 +111,18 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.75rem;
-  padding: 0.85rem 1.5rem;
-  font-size: 0.8rem;
-  letter-spacing: 0.08em;
+  min-height: 3rem;
+  padding: 0.9rem 1.7rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
 .btn-dark {
   background: var(--ink);
-  color: #fff;
+  color: var(--ivory);
 }
 
 .btn-dark:hover {
@@ -121,7 +130,7 @@ body {
 }
 
 .btn-outline {
-  border: 1px solid var(--ink);
+  border: 1px solid color-mix(in srgb, var(--ink) 70%, transparent);
   background: transparent;
   color: var(--ink);
 }
@@ -131,18 +140,70 @@ body {
   color: var(--accent);
 }
 
+.btn-ivory {
+  background: var(--ivory);
+  color: var(--ink);
+}
+
+.btn-ivory:hover {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.btn-hero {
+  min-height: 2.35rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+}
+
+@media (min-width: 640px) {
+  .btn-hero {
+    min-height: 2.7rem;
+    padding: 0.65rem 1.1rem;
+    font-size: 0.66rem;
+    letter-spacing: 0.16em;
+  }
+}
+
+@media (min-width: 768px) {
+  .btn-hero {
+    min-height: 3rem;
+    padding: 0.85rem 1.6rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+  }
+}
+
 .section-title {
   font-family: var(--font-display), Georgia, serif;
-  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  font-size: clamp(2rem, 4vw, 3.15rem);
   font-weight: 500;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.015em;
+  line-height: 1.08;
 }
 
 .eyebrow {
-  font-size: 0.7rem;
-  letter-spacing: 0.18em;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.28em;
   text-transform: uppercase;
   color: var(--accent);
+}
+
+.gold-rule {
+  display: block;
+  width: 2.75rem;
+  height: 1px;
+  background: var(--gold);
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+.logo-on-ink img {
+  filter: brightness(0) invert(1);
 }
 
 .prose-story p {
@@ -155,8 +216,9 @@ body {
   color: var(--accent);
   font-family: var(--font-display), Georgia, serif;
   font-style: italic;
-  font-size: 1.25rem;
-  line-height: 1.45;
+  font-weight: 500;
+  font-size: 1.45rem;
+  line-height: 1.4;
 }
 
 @keyframes nav-progress {
@@ -177,5 +239,69 @@ body {
 .nav-progress-bar {
   transform-origin: left;
   animation: nav-progress 5s ease-out forwards;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rise-in {
+  animation: rise-in 0.9s ease both;
+}
+
+@keyframes silk {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.silk-marquee {
+  overflow: hidden;
+  border-block: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.silk-track {
+  display: flex;
+  width: max-content;
+  animation: silk 46s linear infinite;
+}
+
+.silk-track span {
+  padding: 0.85rem 1.35rem;
+  font-family: var(--font-display), Georgia, serif;
+  font-style: italic;
+  font-size: 1.2rem;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.watermark {
+  font-family: var(--font-display), Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  line-height: 0.8;
+  color: color-mix(in srgb, var(--ink) 8%, transparent);
+  pointer-events: none;
+  user-select: none;
+}
+
+.watermark-gold {
+  color: color-mix(in srgb, var(--gold) 40%, transparent);
+}
+
+.watermark-light {
+  color: color-mix(in srgb, white 12%, transparent);
 }
 

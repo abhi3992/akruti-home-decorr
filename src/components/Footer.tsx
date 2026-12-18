@@ -48,47 +48,47 @@ export function Footer({
   whatsappNumber = "+919351088793",
 }: FooterProps) {
   return (
-    <footer className="mt-6 border-t border-[var(--line)] bg-[var(--surface)] md:mt-8">
-      <div className="container-x grid gap-8 py-10 sm:gap-10 sm:py-14 md:grid-cols-[1.4fr_1fr_1fr]">
+    <footer className="bg-[var(--ink)] text-[var(--ivory)]">
+      <div className="container-x grid gap-10 py-14 sm:py-16 md:grid-cols-[1.4fr_1fr_1fr] md:py-20">
         <div>
-          <Logo size="sm" src={logoSrc} />
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-[var(--muted)]">
+          <Logo size="sm" src={logoSrc} className="logo-on-ink" />
+          <p className="mt-5 max-w-sm text-sm font-light leading-relaxed text-white/70">
             {tagline}
           </p>
         </div>
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em]">
+          <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-[var(--gold)]">
             Explore
           </p>
-          <div className="mt-4 flex flex-col gap-2 text-sm text-[var(--muted)]">
-            <Link href="/shop" className="hover:text-[var(--ink)]">
+          <div className="mt-5 flex flex-col gap-2.5 text-sm text-white/70">
+            <Link href="/shop" className="hover:text-[var(--gold)]">
               Shop
             </Link>
-            <Link href="/about" className="hover:text-[var(--ink)]">
+            <Link href="/about" className="hover:text-[var(--gold)]">
               Our Story
             </Link>
-            <Link href="/reviews" className="hover:text-[var(--ink)]">
+            <Link href="/reviews" className="hover:text-[var(--gold)]">
               Reviews
             </Link>
-            <Link href="/cart" className="hover:text-[var(--ink)]">
-              Cart
+            <Link href="/cart" className="hover:text-[var(--gold)]">
+              Bag
             </Link>
           </div>
         </div>
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em]">
-            Contact
+          <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-[var(--gold)]">
+            Atelier
           </p>
-          <p className="mt-4 text-sm leading-relaxed text-[var(--muted)]">
+          <p className="mt-5 text-sm font-light leading-relaxed text-white/70">
             {contact}
           </p>
-          <div className="mt-5 flex items-center gap-3">
+          <div className="mt-6 flex items-center gap-3">
             <a
               href={whatsappHref(whatsappNumber)}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Chat on WhatsApp"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--line)] text-[var(--ink)] transition-colors hover:border-[#25D366] hover:bg-[#25D366] hover:text-white"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 text-[var(--ivory)] transition-colors hover:border-[var(--gold)] hover:text-[var(--gold)]"
             >
               <WhatsAppIcon className="h-5 w-5" />
             </a>
@@ -97,14 +97,14 @@ export function Footer({
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Follow on Instagram"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--line)] text-[var(--ink)] transition-colors hover:border-[#E1306C] hover:bg-[#E1306C] hover:text-white"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 text-[var(--ivory)] transition-colors hover:border-[var(--gold)] hover:text-[var(--gold)]"
             >
               <InstagramIcon className="h-5 w-5" />
             </a>
           </div>
         </div>
       </div>
-      <div className="border-t border-[var(--line)] py-4 text-center text-xs text-[var(--muted)]">
+      <div className="border-t border-white/10 py-5 text-center text-[10px] uppercase tracking-[0.22em] text-white/50">
         © {new Date().getFullYear()} Akruti Home Decor · Tradition lives on
       </div>
     </footer>

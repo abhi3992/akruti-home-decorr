@@ -17,7 +17,7 @@ export function ProductGallery({ name, images }: Props) {
 
   return (
     <div>
-      <div className="relative aspect-[3/4] overflow-hidden bg-[var(--line)]">
+      <div className="relative aspect-square overflow-hidden bg-[var(--bg)]">
         <Image
           src={main}
           alt={name}
@@ -25,7 +25,7 @@ export function ProductGallery({ name, images }: Props) {
           priority
           quality={90}
           unoptimized={isExternalImage(main)}
-          className="object-cover"
+          className="object-contain object-center p-3 sm:p-4"
           sizes="(max-width:768px) 100vw, 50vw"
         />
       </div>
@@ -48,7 +48,7 @@ export function ProductGallery({ name, images }: Props) {
                 src={src}
                 alt=""
                 fill
-                className="object-cover"
+                className="object-contain"
                 sizes="56px"
                 unoptimized={isExternalImage(src)}
               />

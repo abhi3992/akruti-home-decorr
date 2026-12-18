@@ -15,16 +15,17 @@ export default async function AboutPage() {
 
   return (
     <>
-      <section className="border-b border-[var(--line)] bg-[var(--surface)] py-8 md:py-12">
+      <section className="border-b border-[var(--line)] bg-[var(--surface)] py-12 md:py-16">
         <div className="container-x flex flex-col items-center px-1 text-center">
           <Logo href={null} size="lg" src={images.logoImage} />
-          <p className="mt-4 max-w-xl text-sm text-[var(--muted)] md:mt-5 md:text-base">
+          <span className="gold-rule mx-auto mt-6" />
+          <p className="mt-5 max-w-xl font-[family-name:var(--font-display)] text-2xl font-medium italic leading-snug text-[var(--ink)] md:text-[1.85rem]">
             {content.aboutIntro}
           </p>
         </div>
       </section>
 
-      <section className="container-x prose-story max-w-3xl space-y-4 py-10 md:space-y-5 md:py-16">
+      <section className="container-x prose-story max-w-3xl space-y-4 py-14 md:space-y-5 md:py-20">
         <p className="eyebrow">{content.aboutEyebrow}</p>
         <h1 className="section-title">
           {content.aboutTitle}{" "}
@@ -32,6 +33,7 @@ export default async function AboutPage() {
             {content.aboutTitleAccent}
           </span>
         </h1>
+        <span className="gold-rule" />
         <p>{content.aboutP1}</p>
         <p className="pull">{content.aboutPull}</p>
         <p>{content.aboutP2}</p>
@@ -64,7 +66,7 @@ export default async function AboutPage() {
               alt="Shruti Koolwal, Founder of Akruti Home Decor"
               fill
               quality={94}
-              className="object-cover object-top"
+              className="object-contain object-center"
               sizes="(max-width:768px) 100vw, 50vw"
               unoptimized={isExternalImage(images.founderImage)}
             />
@@ -72,9 +74,15 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <section className="py-10 text-center md:py-14">
+      <section className="bg-[var(--ink)] py-16 text-center text-[var(--ivory)] md:py-20">
         <div className="container-x">
-          <Link href="/shop" className="btn btn-dark w-full sm:w-auto">
+          <p className="text-[11px] uppercase tracking-[0.28em] text-[var(--gold)]">
+            The collection
+          </p>
+          <h2 className="section-title mt-3 text-[var(--ivory)]">
+            Bring the craft home
+          </h2>
+          <Link href="/shop" className="btn btn-ivory mt-8 w-full sm:w-auto">
             Shop the collection
           </Link>
         </div>

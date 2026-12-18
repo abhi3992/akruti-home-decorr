@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { productImages, productSizes } from "@/lib/utils";
+import { editorialName, productImages, productSizes, quietLabel } from "@/lib/utils";
 import { AddToCart } from "@/components/AddToCart";
 import { ProductGallery } from "@/components/ProductGallery";
 import { ProductDescription } from "@/components/ProductDescription";
@@ -52,9 +52,8 @@ export default async function ProductPage({ params }: Props) {
       <ProductGallery name={product.name} images={images} />
 
       <div className="flex flex-col justify-center">
-        <p className="eyebrow">{product.fabric}</p>
-        <h1 className="section-title mt-2">{product.name}</h1>
-        <ProductDescription text={product.description} />
+        <p className="eyebrow">{quietLabel(product.fabric)}</p>
+        <h1 className="section-title mt-3">{editorialName(product.name)}</h1>
         <div className="mt-6 sm:mt-8">
           <AddToCart product={product} image={main} sizes={sizes} />
           <ProductActions
@@ -67,6 +66,16 @@ export default async function ProductPage({ params }: Props) {
         </div>
       </div>
     </div>
+    <details className="container-x group border-t border-[var(--line)] py-6">
+      <summary className="cursor-pointer list-none text-[11px] uppercase tracking-[0.22em] text-[var(--muted)]">
+        <span className="group-open:hidden">Details</span>
+        <span className="hidden group-open:inline">Hide details</span>
+      </summary>
+      <div className="max-w-2xl pt-6">
+        <p className="text-sm text-[var(--muted)]">{product.name}</p>
+        <ProductDescription text={product.description} />
+      </div>
+    </details>
     <ProductReviews
       productId={product.id}
       initial={reviews.map((review) => ({

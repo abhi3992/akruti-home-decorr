@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useCart } from "./CartProvider";
 import { useWishlist } from "./WishlistProvider";
 import { Logo } from "./Logo";
@@ -17,19 +17,26 @@ export function Header({ logoSrc }: { logoSrc?: string }) {
   const { count: wishCount } = useWishlist();
   const [open, setOpen] = useState(false);
 
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[var(--surface)]/95 backdrop-blur-sm">
-      <div className="container-x flex items-center justify-between gap-3 py-2.5 sm:gap-4 sm:py-3">
+    <header className={`sticky top-0 z-50 border-b border-[var(--line)] bg-[var(--ivory)]/95 ${open ? "" : "backdrop-blur-md"}`}>
+      <div className="container-x flex items-center justify-between gap-3 py-3.5 sm:gap-4 sm:py-4">
         <Logo priority size="md" src={logoSrc} />
 
         {/* Desktop nav from lg up — tablets use the hamburger */}
-        <nav className="hidden items-center gap-6 lg:flex xl:gap-8">
+        <nav className="hidden items-center gap-7 lg:flex xl:gap-9">
           {links.map((l) => (
             <Link
               key={l.href}
               href={l.href}
               prefetch
-              className="text-[12px] font-medium uppercase tracking-[0.16em] text-[var(--muted)] transition-colors hover:text-[var(--ink)]"
+              className="text-[11px] font-medium uppercase tracking-[0.22em] text-[var(--muted)] transition-colors hover:text-[var(--accent)]"
             >
               {l.label}
             </Link>
@@ -37,16 +44,16 @@ export function Header({ logoSrc }: { logoSrc?: string }) {
           <Link
             href="/wishlist"
             prefetch
-            className="text-[12px] font-medium uppercase tracking-[0.16em] text-[var(--ink)]"
+            className="text-[11px] font-medium uppercase tracking-[0.22em] text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
           >
             Wishlist{wishCount > 0 ? ` (${wishCount})` : ""}
           </Link>
           <Link
             href="/cart"
             prefetch
-            className="text-[12px] font-medium uppercase tracking-[0.16em] text-[var(--ink)]"
+            className="text-[11px] font-medium uppercase tracking-[0.22em] text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
           >
-            Cart{itemCount > 0 ? ` (${itemCount})` : ""}
+            Bag{itemCount > 0 ? ` (${itemCount})` : ""}
           </Link>
         </nav>
 
@@ -61,7 +68,7 @@ export function Header({ logoSrc }: { logoSrc?: string }) {
             href="/cart"
             className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-[11px] uppercase tracking-[0.12em] text-[var(--ink)]"
           >
-            Cart{itemCount > 0 ? ` (${itemCount})` : ""}
+            Bag{itemCount > 0 ? ` (${itemCount})` : ""}
           </Link>
           <button
             type="button"
@@ -76,33 +83,44 @@ export function Header({ logoSrc }: { logoSrc?: string }) {
       </div>
 
       {open && (
-        <div className="border-t border-[var(--line)] bg-[var(--surface)] lg:hidden">
-          <div className="container-x flex flex-col gap-1 py-3">
+        <div className="fixed inset-0 z-50 flex flex-col bg-[var(--ivory)] lg:hidden">
+          <div className="flex items-center justify-between px-5 py-4">
+            <Logo size="md" src={logoSrc} />
+            <button
+              type="button"
+              className="text-[11px] uppercase tracking-[0.22em]"
+              onClick={() => setOpen(false)}
+            >
+              Close
+            </button>
+          </div>
+          <nav className="flex flex-1 flex-col justify-center gap-7 px-8 pb-16">
             {links.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
                 onClick={() => setOpen(false)}
-                className="flex min-h-12 items-center text-sm uppercase tracking-[0.12em]"
+                className="font-[family-name:var(--font-display)] text-5xl font-medium leading-none text-[var(--ink)]"
               >
                 {l.label}
               </Link>
             ))}
+            <span className="gold-rule mt-2" />
             <Link
               href="/wishlist"
               onClick={() => setOpen(false)}
-              className="flex min-h-12 items-center text-sm uppercase tracking-[0.12em]"
+              className="text-[12px] uppercase tracking-[0.22em] text-[var(--muted)]"
             >
-              Wishlist ({wishCount})
+              Wishlist{wishCount > 0 ? ` (${wishCount})` : ""}
             </Link>
             <Link
               href="/cart"
               onClick={() => setOpen(false)}
-              className="flex min-h-12 items-center text-sm uppercase tracking-[0.12em]"
+              className="text-[12px] uppercase tracking-[0.22em] text-[var(--muted)]"
             >
-              Cart ({itemCount})
+              Bag{itemCount > 0 ? ` (${itemCount})` : ""}
             </Link>
-          </div>
+          </nav>
         </div>
       )}
     </header>

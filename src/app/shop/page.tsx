@@ -28,10 +28,15 @@ export default async function ShopPage() {
   ]);
 
   return (
-    <div className="container-x pb-16 pt-8 sm:pb-20 sm:pt-10 md:pt-12">
-      <div className="mb-6 sm:mb-8">
-        <p className="eyebrow">Collection</p>
-        <h1 className="section-title mt-2">Shop all</h1>
+    <div className="container-x pb-16 pt-10 sm:pb-20 sm:pt-14 md:pt-16">
+      <div className="mb-8 max-w-2xl sm:mb-10">
+        <p className="eyebrow">The collection</p>
+        <h1 className="section-title mt-3">Shop</h1>
+        <span className="gold-rule mt-4" />
+        <p className="mt-4 max-w-lg text-sm font-light leading-relaxed text-[var(--muted)] md:text-base">
+          Handblock bedsheets, dohars, quilts and robes — printed in our workshop
+          for the way a home is lived in.
+        </p>
       </div>
 
       <Suspense

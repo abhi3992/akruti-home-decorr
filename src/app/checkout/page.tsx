@@ -159,7 +159,7 @@ export default function CheckoutPage() {
           email: payload.customerEmail,
           contact: payload.customerPhone,
         },
-        theme: { color: "#9a5a3a" },
+        theme: { color: "#8a6840" },
       });
 
       rzp.on("payment.failed", (response: unknown) => {
