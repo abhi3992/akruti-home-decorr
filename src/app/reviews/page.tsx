@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { OrderReviewLookup } from "@/components/OrderReviewLookup";
-import { editorialName } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Reviews" };
@@ -21,11 +20,10 @@ export default async function ReviewsPage() {
         )._avg.rating || 0;
 
   return (
-    <div className="container-x pb-16 pt-10 sm:pb-20 sm:pt-14 md:pt-16">
+    <div className="container-x pb-16 pt-8 sm:pb-20 sm:pt-10 md:pt-14">
       <p className="eyebrow">From our customers</p>
-      <h1 className="section-title mt-3">Reviews</h1>
-      <span className="gold-rule mt-4" />
-      <p className="mt-4 max-w-xl text-sm font-light text-[var(--muted)]">
+      <h1 className="section-title mt-2">Reviews</h1>
+      <p className="mt-3 max-w-xl text-sm text-[var(--muted)]">
         {count} review{count === 1 ? "" : "s"}
         {count > 0 ? ` · ${average.toFixed(1)} average` : ""}
       </p>
@@ -34,29 +32,35 @@ export default async function ReviewsPage() {
         <OrderReviewLookup />
       </div>
 
-      <ul className="mx-auto mt-14 max-w-3xl space-y-14">
+      <ul className="mt-10 grid gap-4 md:grid-cols-2">
         {reviews.map((review) => (
-          <li key={review.id} className="border-t border-[var(--line)] pt-10">
-            <blockquote>
-              <p className="font-[family-name:var(--font-display)] text-2xl font-medium italic leading-snug text-[var(--ink)] md:text-3xl">
-                “{review.body}”
-              </p>
-              <footer className="mt-5 text-[11px] uppercase tracking-[0.2em] text-[var(--muted)]">
-                {review.author}
-                <span className="mx-2 text-[var(--gold)]">·</span>
+          <li
+            key={review.id}
+            className="border border-[var(--line)] bg-[var(--surface)] p-4"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="font-medium">{review.author}</p>
                 <Link
                   href={`/product/${review.product.slug}#reviews`}
-                  className="hover:text-[var(--accent)]"
+                  className="mt-1 block text-sm text-[var(--accent)] hover:underline"
                 >
-                  {editorialName(review.product.name)}
+                  {review.product.name}
                 </Link>
-              </footer>
-            </blockquote>
+              </div>
+              <p className="shrink-0 text-sm text-[var(--accent)]">
+                {"★".repeat(review.rating)}
+                {"☆".repeat(5 - review.rating)}
+              </p>
+            </div>
+            <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">
+              {review.body}
+            </p>
             {review.image ? (
               <img
                 src={review.image}
                 alt={`Photo from ${review.author}`}
-                className="mt-6 max-h-80 w-full object-contain"
+                className="mt-3 aspect-[4/3] w-full object-cover"
               />
             ) : null}
           </li>

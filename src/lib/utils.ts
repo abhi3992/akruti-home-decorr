@@ -25,24 +25,6 @@ export function productSizes(sizesJson: string): string[] {
   return parseJsonArray(sizesJson);
 }
 
-/** Card title: the collection name, without fabric and format. */
-export function editorialName(name: string): string {
-  const primary = name.split(/\s*[–—-]\s*/)[0]?.trim() || name;
-  const cleaned = primary
-    .replace(
-      /\s+(block printed|hand\s*block(?:\s+printed)?|percale|waffle|mulmul|mul cotton|pure cotton|(kids\s+)?(bathrobe|towel|bedsheet|quilt|dohar|bedding set)).*/i,
-      ""
-    )
-    .trim();
-  return cleaned || primary;
-}
-
-export function quietLabel(value: string): string {
-  const text = value.trim();
-  if (!text) return "";
-  return text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
-}
-
 /** Remote Blob URLs and data-URLs skip the Next image optimizer */
 export function isExternalImage(src: string): boolean {
   return src.startsWith("http") || src.startsWith("data:");

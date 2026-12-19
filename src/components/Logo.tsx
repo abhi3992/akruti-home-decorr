@@ -11,9 +11,9 @@ type LogoProps = {
 };
 
 const sizes = {
-  sm: { width: 789, height: 243, className: "h-11 w-auto md:h-12" },
-  md: { width: 789, height: 243, className: "h-14 w-auto md:h-16" },
-  lg: { width: 789, height: 243, className: "h-20 w-auto md:h-24" },
+  sm: { width: 160, height: 52, className: "h-8 w-auto md:h-9" },
+  md: { width: 220, height: 72, className: "h-10 w-auto md:h-11" },
+  lg: { width: 360, height: 118, className: "h-14 w-auto md:h-16" },
 };
 
 export function Logo({
@@ -32,7 +32,7 @@ export function Logo({
       height={s.height}
       priority={priority}
       unoptimized={isExternalImage(src)}
-      className={`${s.className} object-contain object-left`}
+      className={`${s.className} object-contain`}
     />
   );
 

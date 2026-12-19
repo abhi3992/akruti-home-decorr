@@ -2,13 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import {
-  editorialName,
-  formatINR,
-  isExternalImage,
-  productImages,
-  quietLabel,
-} from "@/lib/utils";
+import { formatINR, productImages, isExternalImage } from "@/lib/utils";
 import { useCart } from "./CartProvider";
 import { useWishlist } from "./WishlistProvider";
 
@@ -47,7 +41,7 @@ export function ProductCard({
 
   return (
     <article className="group flex h-full flex-col">
-      <div className="relative aspect-square overflow-hidden border border-transparent bg-[var(--bg)] transition-colors duration-300 group-hover:border-[var(--gold)]">
+      <div className="relative aspect-[3/4] overflow-hidden bg-[var(--bg)]">
         <Link href={`/product/${slug}`} prefetch className="absolute inset-0 block">
           <Image
             src={image}
@@ -56,14 +50,14 @@ export function ProductCard({
             sizes="(max-width:640px) 50vw, (max-width:768px) 45vw, 25vw"
             quality={75}
             unoptimized={isExternalImage(image)}
-            className="object-contain object-center p-1.5 transition-transform duration-500 group-hover:scale-[1.03] sm:p-2"
+            className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.04]"
           />
         </Link>
         <button
           type="button"
           aria-label={wished ? "Remove from wishlist" : "Add to wishlist"}
           aria-pressed={wished}
-          className="absolute right-2 top-2 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--ivory)]/90 text-[var(--ink)] backdrop-blur-sm transition hover:border-[var(--accent)] sm:h-10 sm:w-10"
+          className="absolute right-1.5 top-1.5 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-[var(--ink)] shadow-sm backdrop-blur-sm transition hover:bg-white sm:right-2 sm:top-2 sm:h-10 sm:w-10"
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -79,23 +73,21 @@ export function ProductCard({
           <HeartIcon filled={wished} />
         </button>
       </div>
-      <div className="flex flex-1 flex-col pt-3.5 sm:pt-4">
+      <div className="flex flex-1 flex-col pt-2.5 sm:pt-3">
+        <p className="truncate text-[9px] uppercase tracking-[0.12em] text-[var(--muted)] sm:text-[10px]">
+          {fabric}
+        </p>
         <Link
           href={`/product/${slug}`}
           prefetch
-          className="line-clamp-2 font-[family-name:var(--font-display)] text-[1.25rem] font-medium leading-snug decoration-[var(--gold)] decoration-1 underline-offset-4 transition group-hover:text-[var(--accent)] group-hover:underline sm:text-[1.45rem]"
+          className="mt-1 line-clamp-2 min-h-[2.4em] font-[family-name:var(--font-display)] text-[0.9rem] leading-snug hover:text-[var(--accent)] sm:text-[1.05rem]"
         >
-          {editorialName(name)}
+          {name}
         </Link>
-        <p className="mt-1.5 truncate text-[10px] uppercase tracking-[0.18em] text-[var(--accent)]">
-          {[quietLabel(fabric), firstSize].filter(Boolean).join(" · ")}
-        </p>
-        <p className="mt-2 font-[family-name:var(--font-display)] text-xl text-[var(--ink)]">
-          {formatINR(priceInPaise)}
-        </p>
+        <p className="mt-1 text-sm font-medium">{formatINR(priceInPaise)}</p>
         <button
           type="button"
-          className="btn btn-outline mt-4 hidden w-full sm:mt-auto sm:inline-flex"
+          className="btn btn-outline mt-3 hidden min-h-10 w-full px-2 py-2 text-[10px] sm:mt-auto sm:inline-flex sm:min-h-11 sm:text-[11px]"
           onClick={() =>
             addItem({
               productId: id,
@@ -107,7 +99,7 @@ export function ProductCard({
             })
           }
         >
-          Add to bag
+          Add to cart
         </button>
       </div>
     </article>

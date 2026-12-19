@@ -93,9 +93,12 @@ export function AddToCart({ product, image, sizes }: Props) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
+      <p className="text-sm font-medium text-emerald-700">
+        ✓ {product.stock} in stock
+      </p>
       <div>
-        <p className="mb-3 text-[11px] uppercase tracking-[0.22em] text-[var(--muted)]">
+        <p className="mb-2 text-[11px] uppercase tracking-[0.14em] text-[var(--muted)]">
           Size
         </p>
         <div className="flex flex-wrap gap-2">
@@ -104,10 +107,10 @@ export function AddToCart({ product, image, sizes }: Props) {
               key={s}
               type="button"
               onClick={() => setSize(s)}
-              className={`min-h-11 border px-4 py-2 text-[12px] tracking-[0.08em] transition-colors ${
+              className={`min-h-11 min-w-16 border px-3 py-2.5 text-sm transition-colors ${
                 size === s
-                  ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--ivory)]"
-                  : "border-[var(--line)] text-[var(--ink)] hover:border-[var(--accent)]"
+                  ? "border-[var(--ink)] bg-[var(--ink)] text-white"
+                  : "border-[var(--line)] hover:border-[var(--ink)]"
               }`}
             >
               {s}
@@ -115,36 +118,6 @@ export function AddToCart({ product, image, sizes }: Props) {
           ))}
         </div>
       </div>
-
-      <p className="font-[family-name:var(--font-display)] text-4xl text-[var(--ink)]">
-        {formatINR(unitPaise)}
-      </p>
-      {canNamePrint && namePrint && normalizeCustomName(customName) && (
-        <p className="-mt-4 text-xs text-[var(--muted)]">
-          Includes name customisation {formatINR(nameFee)}
-        </p>
-      )}
-
-      {error && <p className="text-sm text-red-700">{error}</p>}
-
-      <button
-        type="button"
-        onClick={onAdd}
-        disabled={product.stock < 1}
-        className="btn btn-dark w-full disabled:opacity-40"
-      >
-        {product.stock < 1 ? "Out of stock" : added ? "Added" : "Add to bag"}
-      </button>
-
-      <details className="group border-t border-[var(--line)] pt-4">
-        <summary className="cursor-pointer list-none text-[11px] uppercase tracking-[0.22em] text-[var(--muted)]">
-          <span className="group-open:hidden">Fit, name and stock</span>
-          <span className="hidden group-open:inline">Hide options</span>
-        </summary>
-        <div className="space-y-5 pt-5">
-          <p className="text-sm text-[var(--muted)]">
-            {product.stock > 0 ? `${product.stock} in the workshop` : "Currently unavailable"}
-          </p>
 
       {bedsheet && (
         <div>
@@ -268,8 +241,33 @@ export function AddToCart({ product, image, sizes }: Props) {
         </div>
       )}
 
-        </div>
-      </details>
+      <div>
+        {!bedsheet && (
+          <p className="font-[family-name:var(--font-display)] text-3xl">
+            {formatINR(unitPaise)}
+          </p>
+        )}
+        {canNamePrint && namePrint && normalizeCustomName(customName) && (
+          <p className="mt-1 text-xs text-[var(--muted)]">
+            Includes name customisation {formatINR(nameFee)}
+          </p>
+        )}
+      </div>
+
+      {error && <p className="text-sm text-red-700">{error}</p>}
+
+      <button
+        type="button"
+        onClick={onAdd}
+        disabled={product.stock < 1}
+        className="btn btn-dark min-h-12 w-full disabled:opacity-40"
+      >
+        {product.stock < 1
+          ? "Out of stock"
+          : added
+            ? "Added to cart"
+            : "Add to cart"}
+      </button>
     </div>
   );
 }

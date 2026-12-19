@@ -76,23 +76,30 @@ export function ProductReviews({
           />
         </div>
       ) : (
-        <ul className="mt-10 max-w-3xl space-y-12">
-          {done && <li className="text-sm text-[var(--accent)]">{done}</li>}
+        <ul className="mt-8 grid gap-4 md:grid-cols-2">
+          {done && (
+            <li className="md:col-span-2 text-sm text-emerald-800">{done}</li>
+          )}
           {reviews.map((review) => (
-            <li key={review.id} className="border-t border-[var(--line)] pt-8">
-              <blockquote>
-                <p className="font-[family-name:var(--font-display)] text-2xl font-medium italic leading-snug text-[var(--ink)]">
-                  “{review.body}”
+            <li
+              key={review.id}
+              className="border border-[var(--line)] bg-[var(--surface)] p-4"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <p className="font-medium">{review.author}</p>
+                <p className="text-sm text-[var(--accent)]" aria-label={`${review.rating} stars`}>
+                  {"★".repeat(review.rating)}
+                  {"☆".repeat(5 - review.rating)}
                 </p>
-                <footer className="mt-4 text-[11px] uppercase tracking-[0.2em] text-[var(--muted)]">
-                  {review.author}
-                </footer>
-              </blockquote>
+              </div>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+                {review.body}
+              </p>
               {review.image ? (
                 <img
                   src={review.image}
                   alt={`Photo from ${review.author}`}
-                  className="mt-5 max-h-72 w-full object-contain"
+                  className="mt-3 aspect-[4/3] w-full object-cover"
                 />
               ) : null}
             </li>
