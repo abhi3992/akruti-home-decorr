@@ -61,7 +61,9 @@ export default async function RootLayout({
           <WishlistProvider>
             <AnalyticsPresenceBridge />
             <NavigationProgress />
-            <div className="announcement">{content.announcement}</div>
+            <div className="announcement">
+              The New Year edit · Flat 10% · NEWYEAR10
+            </div>
             <Header logoSrc={images.logoImage} />
             <main>{children}</main>
             <Footer

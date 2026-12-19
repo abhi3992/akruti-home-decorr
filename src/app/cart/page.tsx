@@ -1,13 +1,27 @@
 "use client";
 
+import { useCallback, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/components/CartProvider";
+import {
+  AppliedCoupon,
+  CouponField,
+} from "@/components/CouponField";
+import { discountPaise } from "@/lib/coupons";
 import { formatINR, isExternalImage } from "@/lib/utils";
 import { normalizeCustomName } from "@/lib/name-print";
 
 export default function CartPage() {
   const { items, updateQty, removeItem, subtotalPaise } = useCart();
+  const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
+  const onCoupon = useCallback((next: AppliedCoupon | null) => {
+    setCoupon(next);
+  }, []);
+  const discountInPaise = coupon
+    ? discountPaise(subtotalPaise, coupon.percentOff)
+    : 0;
+  const payablePaise = Math.max(0, subtotalPaise - discountInPaise);
 
   if (items.length === 0) {
     return (
@@ -129,9 +143,24 @@ export default function CartPage() {
         </ul>
 
         <aside className="h-fit border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-6">
-          <div className="flex justify-between text-sm">
-            <span>Subtotal</span>
-            <span>{formatINR(subtotalPaise)}</span>
+          <CouponField subtotalPaise={subtotalPaise} onApplied={onCoupon} />
+          <div className="mt-5 space-y-2 border-t border-[var(--line)] pt-4 text-sm">
+            <div className="flex justify-between">
+              <span>Subtotal</span>
+              <span>{formatINR(subtotalPaise)}</span>
+            </div>
+            {discountInPaise > 0 && coupon ? (
+              <div className="flex justify-between text-emerald-700">
+                <span>
+                  {coupon.code} (−{coupon.percentOff}%)
+                </span>
+                <span>−{formatINR(discountInPaise)}</span>
+              </div>
+            ) : null}
+            <div className="flex justify-between font-medium">
+              <span>Total</span>
+              <span>{formatINR(payablePaise)}</span>
+            </div>
           </div>
           <p className="mt-2 text-xs text-[var(--muted)]">
             Shipping confirmed when we pack your order.

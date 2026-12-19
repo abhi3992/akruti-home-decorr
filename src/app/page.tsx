@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getSiteImages, getSiteContent } from "@/lib/site-settings";
 import { isExternalImage } from "@/lib/utils";
 import { ProductCard } from "@/components/ProductCard";
+import { NewYearSaleBanner } from "@/components/NewYearSaleBanner";
 
 export const revalidate = 3600;
 
@@ -22,42 +23,37 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-[var(--ink)]">
-        {/* Match desktop photo framing (≈16:9) so the full AKRUTI mark stays in view */}
-        <div className="relative aspect-[16/9] w-full md:aspect-auto md:min-h-[78svh]">
-          <Image
+      <section className="bg-[var(--ink)]">
+        <div className="relative">
+          {/* Natural aspect so the painted AKRUTI mark on the right stays fully in view */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
             src={images.heroImage}
             alt="Akruti handblock textiles"
-            fill
-            priority
-            quality={88}
-            className="object-cover object-[50%_42%]"
-            sizes="100vw"
-            unoptimized={isExternalImage(images.heroImage)}
+            className="block h-auto w-full"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent md:bg-gradient-to-r md:from-black/65 md:via-black/35 md:to-transparent" />
-          {/* Keep copy on the LEFT so it never sits on the logo painted on the right */}
-          <div className="container-x absolute inset-0 z-10 flex flex-col justify-end pb-5 pt-8 sm:pb-7 md:justify-center md:pb-24 md:pt-20">
-            <div className="max-w-[58%] sm:max-w-md md:max-w-xl">
-              <p className="text-[9px] uppercase tracking-[0.18em] text-white/85 sm:text-[10px] md:text-[11px] md:tracking-[0.2em]">
+          <div className="absolute inset-0 hidden bg-gradient-to-r from-black/65 via-black/30 to-transparent md:block" />
+          <div className="container-x absolute inset-0 z-10 hidden flex-col justify-center md:flex">
+            <div className="max-w-xl">
+              <p className="text-[11px] uppercase tracking-[0.2em] text-white/85">
                 {content.heroEyebrow}
               </p>
-              <h1 className="mt-1.5 font-[family-name:var(--font-display)] text-[1.25rem] leading-[1.15] text-white sm:mt-2 sm:text-3xl md:mt-4 md:text-6xl">
+              <h1 className="mt-4 font-[family-name:var(--font-display)] text-5xl leading-[1.12] text-white lg:text-6xl">
                 {content.heroTitle}
               </h1>
-              <p className="mt-1.5 hidden text-sm leading-relaxed text-white/90 sm:mt-2 sm:block md:mt-4 md:text-base">
+              <p className="mt-4 max-w-md text-base leading-relaxed text-white/90">
                 {content.heroSubtitle}
               </p>
-              <div className="mt-3 flex flex-row items-center gap-2 sm:mt-5 sm:gap-3 md:mt-8">
+              <div className="mt-8 flex flex-row items-center gap-3">
                 <Link
                   href="/shop"
-                  className="btn btn-dark min-h-9 px-3 py-2 text-center text-[9px] tracking-[0.1em] text-[var(--ink)] bg-white hover:bg-[var(--accent)] hover:text-white sm:min-h-10 sm:px-4 sm:text-[11px] md:min-h-12 md:px-6 md:text-[0.8rem]"
+                  className="btn btn-dark min-h-12 bg-white px-6 text-[0.8rem] text-[var(--ink)] hover:bg-[var(--accent)] hover:text-white"
                 >
                   Shop collection
                 </Link>
                 <Link
                   href="/about"
-                  className="btn min-h-9 border border-white/90 px-3 py-2 text-center text-[9px] tracking-[0.1em] text-white hover:bg-white hover:text-[var(--ink)] sm:min-h-10 sm:px-4 sm:text-[11px] md:min-h-12 md:px-6 md:text-[0.8rem]"
+                  className="btn min-h-12 border border-white/90 px-6 text-[0.8rem] text-white hover:bg-white hover:text-[var(--ink)]"
                 >
                   Our story
                 </Link>
@@ -65,7 +61,28 @@ export default async function HomePage() {
             </div>
           </div>
         </div>
+        <div className="bg-[var(--surface)] px-5 pb-8 pt-6 md:hidden">
+          <p className="text-center text-[10px] uppercase tracking-[0.18em] text-[var(--muted)]">
+            {content.heroEyebrow}
+          </p>
+          <h1 className="mt-2 text-center font-[family-name:var(--font-display)] text-[1.75rem] leading-[1.2] text-[var(--ink)]">
+            {content.heroTitle}
+          </h1>
+          <p className="mx-auto mt-2.5 max-w-sm text-center text-sm leading-relaxed text-[var(--muted)]">
+            {content.heroSubtitle}
+          </p>
+          <div className="mt-5 flex flex-col gap-2.5">
+            <Link href="/shop" className="btn btn-dark min-h-12 w-full">
+              Shop collection
+            </Link>
+            <Link href="/about" className="btn btn-outline min-h-12 w-full">
+              Our story
+            </Link>
+          </div>
+        </div>
       </section>
+
+      <NewYearSaleBanner />
 
       <section className="container-x py-12 sm:py-14 md:py-20">
         <div className="mb-5 flex items-end justify-between gap-3 md:mb-8">

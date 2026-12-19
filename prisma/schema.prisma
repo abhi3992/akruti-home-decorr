@@ -47,6 +47,10 @@ model Order {
   pincode           String
   status            String      @default("pending")
   totalInPaise      Int
+  /// Applied coupon code, empty when none
+  couponCode        String      @default("")
+  /// Discount taken off the cart before payment
+  discountInPaise   Int         @default(0)
   razorpayOrderId   String?
   razorpayPaymentId String?
   trackingId        String      @default("")

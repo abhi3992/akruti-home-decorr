@@ -93,6 +93,19 @@ export default async function OrderPage({ params }: Props) {
         ))}
       </ul>
 
+      {order.discountInPaise > 0 && order.couponCode ? (
+        <div className="mt-4 space-y-1 text-sm">
+          <div className="flex justify-between text-[var(--muted)]">
+            <span>Subtotal</span>
+            <span>{formatINR(order.totalInPaise + order.discountInPaise)}</span>
+          </div>
+          <div className="flex justify-between text-emerald-700">
+            <span>Coupon {order.couponCode}</span>
+            <span>−{formatINR(order.discountInPaise)}</span>
+          </div>
+        </div>
+      ) : null}
+
       <div className="mt-4 flex justify-between font-medium">
         <span>Total</span>
         <span>{formatINR(order.totalInPaise)}</span>

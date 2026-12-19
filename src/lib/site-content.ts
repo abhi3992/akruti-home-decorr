@@ -68,7 +68,7 @@ export type SiteContent = {
 };
 
 export const DEFAULT_SITE_CONTENT: SiteContent = {
-  announcement: "Handblock prints · Soft cottons · Made for modern homes",
+  announcement: "The New Year edit · Flat 10% · NEWYEAR10",
   heroEyebrow: "Handblock · Cotton · Home",
   heroTitle: "Soft prints for everyday living",
   heroSubtitle:

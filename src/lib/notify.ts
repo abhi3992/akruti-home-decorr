@@ -15,6 +15,8 @@ export type OrderLike = {
   pincode: string;
   status: string;
   totalInPaise: number;
+  couponCode?: string | null;
+  discountInPaise?: number | null;
   trackingId?: string | null;
   trackingUrl?: string | null;
 };
@@ -67,6 +69,13 @@ function shipLine(order: OrderLike) {
   return `${order.addressLine1}${order.addressLine2 ? `, ${order.addressLine2}` : ""}, ${order.city}, ${order.state} ${order.pincode}`;
 }
 
+function couponLine(order: OrderLike) {
+  if (!order.couponCode || !order.discountInPaise || order.discountInPaise <= 0) {
+    return "";
+  }
+  return `Coupon: ${order.couponCode} (−${formatINR(order.discountInPaise)})`;
+}
+
 function itemsHtml(itemLines: string[]) {
   return `<ul style="padding-left:18px;margin:12px 0">${itemLines
     .map((l) => `<li style="margin:4px 0">${escapeHtml(l)}</li>`)
@@ -95,6 +104,7 @@ export async function sendBuyerConfirmation(
     `Thank you for your order with Akruti Home Decor.`,
     `Order: ${ref}`,
     `Status: ${statusLabel}`,
+    couponLine(order),
     `Total: ${formatINR(order.totalInPaise)}`,
     "",
     "Items:",
@@ -119,6 +129,7 @@ export async function sendBuyerConfirmation(
     <p>Thank you for your order. We've received it and will start packing soon.</p>
     <p><strong>Order:</strong> ${escapeHtml(ref)}<br/>
     <strong>Status:</strong> ${escapeHtml(statusLabel)}<br/>
+    ${couponLine(order) ? `<strong>Coupon:</strong> ${escapeHtml(order.couponCode || "")} (−${escapeHtml(formatINR(order.discountInPaise || 0))})<br/>` : ""}
     <strong>Total:</strong> ${escapeHtml(formatINR(order.totalInPaise))}</p>
     <p style="margin-bottom:4px"><strong>Items</strong></p>
     ${itemsHtml(itemLines)}
@@ -154,6 +165,7 @@ export async function notifyNewOrder(order: OrderLike, itemLines: string[]) {
     `Phone: ${order.customerPhone}`,
     `Email: ${order.customerEmail}`,
     `Ship to: ${shipLine(order)}`,
+    couponLine(order),
     `Total: ${formatINR(order.totalInPaise)}`,
     "",
     "Items:",
@@ -186,6 +198,7 @@ export async function notifyNewOrderWhatsApp(
     `Status: ${order.status}`,
     `Customer: ${order.customerName}`,
     `Phone: ${order.customerPhone}`,
+    couponLine(order),
     `Total: ${formatINR(order.totalInPaise)}`,
     `Ship: ${shipLine(order)}`,
     "",

@@ -81,21 +81,21 @@ body {
 }
 
 .announcement {
-  background: var(--ink);
-  color: #fff;
-  font-size: 0.65rem;
-  letter-spacing: 0.1em;
+  background: #1c1612;
+  color: #f4efe6;
+  font-size: 0.58rem;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   text-align: center;
-  padding: 0.5rem 0.75rem;
-  line-height: 1.4;
+  padding: 0.55rem 1rem;
+  line-height: 1.5;
 }
 
 @media (min-width: 768px) {
   .announcement {
-    font-size: 0.75rem;
-    letter-spacing: 0.12em;
-    padding: 0.55rem 1rem;
+    font-size: 0.64rem;
+    letter-spacing: 0.28em;
+    padding: 0.62rem 1.25rem;
   }
 }
 

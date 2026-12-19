@@ -17,6 +17,7 @@ import {
   sheetFitById,
   sheetFitExtraPaise,
 } from "@/lib/sheet-fit";
+import { applyCoupon } from "@/lib/coupons";
 
 const schema = z.object({
   customerName: z.string().min(2),
@@ -27,6 +28,7 @@ const schema = z.object({
   city: z.string().min(2),
   state: z.string().min(2),
   pincode: z.string().min(4),
+  couponCode: z.string().optional().default(""),
   items: z
     .array(
       z.object({
@@ -50,7 +52,7 @@ export async function POST(req: NextRequest) {
     });
     const byId = new Map(products.map((p) => [p.id, p]));
 
-    let totalInPaise = 0;
+    let subtotalInPaise = 0;
     const lineItems = body.items.map((item) => {
       const product = byId.get(item.productId);
       if (!product) throw new Error(`Product not found: ${item.productId}`);
@@ -71,7 +73,7 @@ export async function POST(req: NextRequest) {
       const unitPricePaise =
         lineUnitPaise(product.priceInPaise, customName, product.category) +
         sheetFitExtraPaise(product.category, sheetFit);
-      totalInPaise += unitPricePaise * item.quantity;
+      subtotalInPaise += unitPricePaise * item.quantity;
       return {
         productId: product.id,
         size: item.size,
@@ -83,9 +85,18 @@ export async function POST(req: NextRequest) {
       };
     });
 
-    if (totalInPaise < 100) {
+    if (subtotalInPaise < 100) {
       return NextResponse.json(
         { error: "Order total must be at least ₹1 (100 paise)" },
+        { status: 400 }
+      );
+    }
+
+    const priced = applyCoupon(subtotalInPaise, body.couponCode);
+    const totalInPaise = priced.totalInPaise;
+    if (totalInPaise < 100) {
+      return NextResponse.json(
+        { error: "Order total must be at least ₹1 after discount" },
         { status: 400 }
       );
     }
@@ -109,6 +120,8 @@ export async function POST(req: NextRequest) {
         pincode: body.pincode,
         status: demoMode ? "demo_paid" : "pending",
         totalInPaise,
+        couponCode: priced.couponCode,
+        discountInPaise: priced.discountInPaise,
         items: { create: lineItems },
       },
     });

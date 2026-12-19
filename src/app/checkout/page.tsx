@@ -1,9 +1,16 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Script from "next/script";
 import { useCart } from "@/components/CartProvider";
+import {
+  AppliedCoupon,
+  CouponField,
+  readStoredCoupon,
+  writeStoredCoupon,
+} from "@/components/CouponField";
+import { discountPaise } from "@/lib/coupons";
 import { formatINR } from "@/lib/utils";
 
 type RazorpayInstance = {
@@ -29,6 +36,14 @@ export default function CheckoutPage() {
   const [redirecting, setRedirecting] = useState(false);
   const [error, setError] = useState("");
   const [payConfig, setPayConfig] = useState<PayConfig | null>(null);
+  const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
+  const onCoupon = useCallback((next: AppliedCoupon | null) => {
+    setCoupon(next);
+  }, []);
+  const discountInPaise = coupon
+    ? discountPaise(subtotalPaise, coupon.percentOff)
+    : 0;
+  const payablePaise = Math.max(0, subtotalPaise - discountInPaise);
 
   useEffect(() => {
     fetch("/api/checkout/config")
@@ -67,6 +82,7 @@ export default function CheckoutPage() {
   async function finishOrder(orderId: string) {
     setRedirecting(true);
     clearCart();
+    writeStoredCoupon("");
     router.replace(`/order/${orderId}`);
   }
 
@@ -85,6 +101,7 @@ export default function CheckoutPage() {
       city: String(form.get("city") || ""),
       state: String(form.get("state") || ""),
       pincode: String(form.get("pincode") || ""),
+      couponCode: coupon?.code || readStoredCoupon() || "",
       items: items.map((i) => ({
         productId: i.productId,
         size: i.size,
@@ -224,8 +241,8 @@ export default function CheckoutPage() {
               {loading
                 ? "Processing…"
                 : razorpayReady
-                  ? `Pay ${formatINR(subtotalPaise)}`
-                  : `Place order · ${formatINR(subtotalPaise)}`}
+                  ? `Pay ${formatINR(payablePaise)}`
+                  : `Place order · ${formatINR(payablePaise)}`}
             </button>
             <p className="text-xs text-[var(--muted)]">
               {!payConfig
@@ -274,9 +291,26 @@ export default function CheckoutPage() {
                 </li>
               ))}
             </ul>
-            <div className="mt-4 flex justify-between border-t border-[var(--line)] pt-4 font-medium">
-              <span>Total</span>
-              <span>{formatINR(subtotalPaise)}</span>
+            <div className="mt-5 border-t border-[var(--line)] pt-4">
+              <CouponField subtotalPaise={subtotalPaise} onApplied={onCoupon} />
+            </div>
+            <div className="mt-4 space-y-2 border-t border-[var(--line)] pt-4">
+              <div className="flex justify-between text-[var(--muted)]">
+                <span>Subtotal</span>
+                <span>{formatINR(subtotalPaise)}</span>
+              </div>
+              {discountInPaise > 0 && coupon ? (
+                <div className="flex justify-between text-emerald-700">
+                  <span>
+                    {coupon.code} (−{coupon.percentOff}%)
+                  </span>
+                  <span>−{formatINR(discountInPaise)}</span>
+                </div>
+              ) : null}
+              <div className="flex justify-between font-medium">
+                <span>Total</span>
+                <span>{formatINR(payablePaise)}</span>
+              </div>
             </div>
           </aside>
         </div>

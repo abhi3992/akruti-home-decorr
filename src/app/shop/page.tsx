@@ -30,8 +30,15 @@ export default async function ShopPage() {
   return (
     <div className="container-x pb-16 pt-8 sm:pb-20 sm:pt-10 md:pt-12">
       <div className="mb-6 sm:mb-8">
-        <p className="eyebrow">Collection</p>
+        <p className="eyebrow">The collection</p>
         <h1 className="section-title mt-2">Shop all</h1>
+        <p className="mt-3 max-w-md text-sm leading-relaxed text-[var(--muted)]">
+          Flat 10% on every order this New Year. Use{" "}
+          <span className="font-[family-name:var(--font-display)] tracking-[0.08em] text-[var(--ink)]">
+            NEWYEAR10
+          </span>{" "}
+          at checkout.
+        </p>
       </div>
 
       <Suspense
