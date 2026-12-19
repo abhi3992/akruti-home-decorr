@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
+import { Cormorant_Garamond, Outfit } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/components/CartProvider";
 import { WishlistProvider } from "@/components/WishlistProvider";
@@ -9,26 +9,18 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { getSiteImages, getSiteContent } from "@/lib/site-settings";
 
-const display = localFont({
-  src: [
-    { path: "../fonts/cormorant-garamond-latin-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "../fonts/cormorant-garamond-latin-500-normal.woff2", weight: "500", style: "normal" },
-    { path: "../fonts/cormorant-garamond-latin-600-normal.woff2", weight: "600", style: "normal" },
-    { path: "../fonts/cormorant-garamond-latin-400-italic.woff2", weight: "400", style: "italic" },
-    { path: "../fonts/cormorant-garamond-latin-500-italic.woff2", weight: "500", style: "italic" },
-    { path: "../fonts/cormorant-garamond-latin-600-italic.woff2", weight: "600", style: "italic" },
-  ],
+const display = Cormorant_Garamond({
   variable: "--font-display",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
-const body = localFont({
-  src: [
-    { path: "../fonts/outfit-latin-300-normal.woff2", weight: "300", style: "normal" },
-    { path: "../fonts/outfit-latin-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "../fonts/outfit-latin-500-normal.woff2", weight: "500", style: "normal" },
-  ],
+const body = Outfit({
   variable: "--font-body",
+  subsets: ["latin"],
+  weight: ["300", "400", "500"],
   display: "swap",
 });
 
