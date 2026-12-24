@@ -1,10 +1,16 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { getSiteImages, getSiteContent } from "@/lib/site-settings";
 import { isExternalImage } from "@/lib/utils";
 
-export const metadata = { title: "Our Story" };
+export const metadata: Metadata = {
+  title: "Our Story",
+  description:
+    "The Akruti Home Decor story: handblock printing, founder Shruti Koolwal, and home textiles made with the craft we grew up with.",
+  alternates: { canonical: "/about" },
+};
 export const revalidate = 3600;
 
 export default async function AboutPage() {

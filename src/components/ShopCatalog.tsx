@@ -1,96 +1,66 @@
 "use client";
 
 import { useMemo } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ProductCard } from "./ProductCard";
 import type { CatalogCategory } from "@/lib/catalog";
+import {
+  filterAndSortProducts,
+  shopQueryString,
+  uniqueFabrics,
+  type ShopFilters,
+  type ShopListProduct,
+} from "@/lib/shop-query";
+import { productSizes } from "@/lib/utils";
 
-export type ShopProduct = {
-  id: string;
-  name: string;
-  slug: string;
-  priceInPaise: number;
-  images: string;
-  fabric: string;
-  sizes: string;
-  category: string;
-  subcategory?: string;
-};
-
-const fabrics = ["Waffle Cotton", "Percale Cotton"];
+export type ShopProduct = ShopListProduct;
 
 export function ShopCatalog({
   products,
   catalog,
+  filters,
 }: {
   products: ShopProduct[];
   catalog: CatalogCategory[];
+  filters: ShopFilters;
 }) {
-  const searchParams = useSearchParams();
   const router = useRouter();
-  const category = searchParams.get("category") || "";
-  const subcategory = searchParams.get("subcategory") || "";
-  const fabric = searchParams.get("fabric") || "";
-  const size = searchParams.get("size") || "";
-  const activeCategory = catalog.find((c) => c.id === category);
-  const activeSub = activeCategory?.subcategories.find((s) => s.id === subcategory);
+  const activeCategory = catalog.find((c) => c.id === filters.category);
+  const activeSub = activeCategory?.subcategories.find(
+    (s) => s.id === filters.subcategory
+  );
+  const fabrics = uniqueFabrics(products);
   const sizeOptions = activeSub?.sizes?.length
     ? activeSub.sizes
     : activeCategory
       ? activeCategory.sizes
-      : Array.from(
-          new Set(
-            catalog.flatMap((c) => [
-              ...c.sizes,
-              ...c.subcategories.flatMap((s) => s.sizes || []),
-            ])
-          )
-        );
+      : Array.from(new Set(products.flatMap((p) => productSizes(p.sizes))));
 
-  const filtered = useMemo(() => {
-    return products.filter((p) => {
-      if (category && p.category !== category) return false;
-      if (subcategory && p.subcategory !== subcategory) return false;
-      if (fabric && p.fabric !== fabric) return false;
-      if (size) {
-        try {
-          const list: string[] = JSON.parse(p.sizes);
-          if (!list.includes(size)) return false;
-        } catch {
-          return false;
-        }
-      }
-      return true;
-    });
-  }, [products, category, subcategory, fabric, size]);
+  const filtered = useMemo(
+    () => filterAndSortProducts(products, filters),
+    [products, filters]
+  );
 
-  function update(key: string, value: string) {
-    const params = new URLSearchParams();
-    const nextCategory = key === "category" ? value : category;
-    let nextSub = key === "subcategory" ? value : subcategory;
-    const nextFabric = key === "fabric" ? value : fabric;
-    let nextSize = key === "size" ? value : size;
-    if (key === "category") {
-      nextSub = "";
-      const sizes = catalog.find((c) => c.id === value)?.sizes || [];
-      if (nextSize && !sizes.includes(nextSize) && value) nextSize = "";
+  function update(patch: Partial<ShopFilters>) {
+    const next = { ...filters, ...patch };
+    if (patch.category !== undefined) {
+      next.subcategory = "";
     }
-    if (key === "subcategory") {
-      const cat = catalog.find((c) => c.id === nextCategory);
-      const sub = cat?.subcategories.find((s) => s.id === value);
-      const sizes = sub?.sizes?.length ? sub.sizes : cat?.sizes || [];
-      if (nextSize && value && !sizes.includes(nextSize)) nextSize = "";
-    }
-    if (nextCategory) params.set("category", nextCategory);
-    if (nextSub) params.set("subcategory", nextSub);
-    if (nextFabric) params.set("fabric", nextFabric);
-    if (nextSize) params.set("size", nextSize);
-    const q = params.toString();
+    const q = shopQueryString(next);
     router.replace(q ? `/shop?${q}` : "/shop", { scroll: false });
   }
 
-  const hasFilters = Boolean(category || subcategory || fabric || size);
+  const hasFilters = Boolean(
+    filters.q ||
+      filters.category ||
+      filters.subcategory ||
+      filters.fabric ||
+      filters.size ||
+      filters.min ||
+      filters.max ||
+      filters.stock
+  );
 
   return (
     <>
@@ -98,9 +68,9 @@ export function ShopCatalog({
         <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible">
           <button
             type="button"
-            onClick={() => update("category", "")}
+            onClick={() => update({ category: "", subcategory: "" })}
             className={`shrink-0 border px-3.5 py-2.5 text-xs uppercase tracking-[0.12em] ${
-              !category
+              !filters.category
                 ? "border-[var(--ink)] bg-[var(--ink)] text-white"
                 : "border-[var(--line)] text-[var(--muted)]"
             }`}
@@ -111,14 +81,14 @@ export function ShopCatalog({
             <button
               key={c.id}
               type="button"
-              onClick={() => update("category", c.id)}
+              onClick={() => update({ category: c.id })}
               className={`shrink-0 border px-3.5 py-2.5 text-xs uppercase tracking-[0.12em] ${
-                category === c.id
+                filters.category === c.id
                   ? "border-[var(--ink)] bg-[var(--ink)] text-white"
                   : "border-[var(--line)] text-[var(--muted)]"
               }`}
             >
-              {c.label}
+              {c.label.replace(/\s+/g, " ").trim()}
             </button>
           ))}
         </div>
@@ -127,22 +97,22 @@ export function ShopCatalog({
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => update("subcategory", "")}
+              onClick={() => update({ subcategory: "" })}
               className={`border px-3 py-2 text-xs ${
-                !subcategory
+                !filters.subcategory
                   ? "border-[var(--ink)] bg-[var(--ink)] text-white"
                   : "border-[var(--line)] text-[var(--muted)]"
               }`}
             >
-              All {activeCategory.label}
+              All {activeCategory.label.replace(/\s+/g, " ").trim()}
             </button>
             {activeCategory.subcategories.map((s) => (
               <button
                 key={s.id}
                 type="button"
-                onClick={() => update("subcategory", s.id)}
+                onClick={() => update({ subcategory: s.id })}
                 className={`border px-3 py-2 text-xs ${
-                  subcategory === s.id
+                  filters.subcategory === s.id
                     ? "border-[var(--ink)] bg-[var(--ink)] text-white"
                     : "border-[var(--line)] text-[var(--muted)]"
                 }`}
@@ -153,15 +123,22 @@ export function ShopCatalog({
           </div>
         )}
 
-        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-          <p className="text-sm text-[var(--muted)]">
-            {filtered.length} piece{filtered.length === 1 ? "" : "s"}
-          </p>
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <label className="text-xs text-[var(--muted)]">
+            Search
+            <input
+              value={filters.q}
+              onChange={(e) => update({ q: e.target.value })}
+              className="mt-1 min-h-11 w-full border border-[var(--line)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]"
+              placeholder="Name, fabric, category"
+            />
+          </label>
+          <label className="text-xs text-[var(--muted)]">
+            Fabric
             <select
-              value={fabric}
-              onChange={(e) => update("fabric", e.target.value)}
-              className="min-h-11 flex-1 border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm sm:flex-none"
+              value={filters.fabric}
+              onChange={(e) => update({ fabric: e.target.value })}
+              className="mt-1 min-h-11 w-full border border-[var(--line)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]"
             >
               <option value="">All fabrics</option>
               {fabrics.map((f) => (
@@ -170,10 +147,13 @@ export function ShopCatalog({
                 </option>
               ))}
             </select>
+          </label>
+          <label className="text-xs text-[var(--muted)]">
+            Size
             <select
-              value={size}
-              onChange={(e) => update("size", e.target.value)}
-              className="min-h-11 flex-1 border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm sm:flex-none"
+              value={filters.size}
+              onChange={(e) => update({ size: e.target.value })}
+              className="mt-1 min-h-11 w-full border border-[var(--line)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]"
             >
               <option value="">All sizes</option>
               {sizeOptions.map((s) => (
@@ -182,15 +162,64 @@ export function ShopCatalog({
                 </option>
               ))}
             </select>
-            {hasFilters && (
-              <Link
-                href="/shop"
-                className="min-h-11 px-2 py-2 text-sm text-[var(--accent)]"
-              >
-                Clear
-              </Link>
-            )}
-          </div>
+          </label>
+          <label className="text-xs text-[var(--muted)]">
+            Sort
+            <select
+              value={filters.sort}
+              onChange={(e) =>
+                update({ sort: e.target.value as ShopFilters["sort"] })
+              }
+              className="mt-1 min-h-11 w-full border border-[var(--line)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]"
+            >
+              <option value="popular">Popularity</option>
+              <option value="newest">Newest</option>
+              <option value="price-asc">Price: low to high</option>
+              <option value="price-desc">Price: high to low</option>
+            </select>
+          </label>
+          <label className="text-xs text-[var(--muted)]">
+            Min price (₹)
+            <input
+              type="number"
+              min={0}
+              value={filters.min}
+              onChange={(e) => update({ min: e.target.value })}
+              className="mt-1 min-h-11 w-full border border-[var(--line)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]"
+            />
+          </label>
+          <label className="text-xs text-[var(--muted)]">
+            Max price (₹)
+            <input
+              type="number"
+              min={0}
+              value={filters.max}
+              onChange={(e) => update({ max: e.target.value })}
+              className="mt-1 min-h-11 w-full border border-[var(--line)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]"
+            />
+          </label>
+          <label className="text-xs text-[var(--muted)]">
+            Availability
+            <select
+              value={filters.stock}
+              onChange={(e) => update({ stock: e.target.value })}
+              className="mt-1 min-h-11 w-full border border-[var(--line)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]"
+            >
+              <option value="">All pieces</option>
+              <option value="in">In stock</option>
+            </select>
+          </label>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-[var(--muted)]">
+            {filtered.length} piece{filtered.length === 1 ? "" : "s"}
+          </p>
+          {hasFilters && (
+            <Link href="/shop" className="min-h-11 px-2 py-2 text-sm text-[var(--accent)]">
+              Reset filters
+            </Link>
+          )}
         </div>
       </div>
 

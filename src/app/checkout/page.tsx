@@ -12,6 +12,7 @@ import {
 } from "@/components/CouponField";
 import { discountPaise } from "@/lib/coupons";
 import { formatINR } from "@/lib/utils";
+import { ShippingNote } from "@/components/ShippingNote";
 
 type RazorpayInstance = {
   open: () => void;
@@ -311,6 +312,7 @@ export default function CheckoutPage() {
                 <span>Total</span>
                 <span>{formatINR(payablePaise)}</span>
               </div>
+              <ShippingNote className="pt-2" />
             </div>
           </aside>
         </div>

@@ -18,6 +18,7 @@ import {
   sheetFitExtraPaise,
 } from "@/lib/sheet-fit";
 import { applyCoupon } from "@/lib/coupons";
+import { productSizes } from "@/lib/utils";
 
 const schema = z.object({
   customerName: z.string().min(2),
@@ -52,10 +53,28 @@ export async function POST(req: NextRequest) {
     });
     const byId = new Map(products.map((p) => [p.id, p]));
 
+    const qtyByProduct = new Map<string, number>();
+    for (const item of body.items) {
+      qtyByProduct.set(
+        item.productId,
+        (qtyByProduct.get(item.productId) || 0) + item.quantity
+      );
+    }
+
     let subtotalInPaise = 0;
     const lineItems = body.items.map((item) => {
       const product = byId.get(item.productId);
-      if (!product) throw new Error(`Product not found: ${item.productId}`);
+      if (!product || !product.active) {
+        throw new Error(`Product not found: ${item.productId}`);
+      }
+      const needed = qtyByProduct.get(product.id) || item.quantity;
+      if (product.stock < needed) {
+        throw new Error(`${product.name} does not have enough stock.`);
+      }
+      const sizes = productSizes(product.sizes);
+      if (sizes.length > 0 && !sizes.includes(item.size)) {
+        throw new Error(`Choose a listed size for ${product.name}.`);
+      }
 
       const customName = supportsNamePrint(product.category)
         ? normalizeCustomName(item.customName)

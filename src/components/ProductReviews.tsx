@@ -10,6 +10,7 @@ export type ReviewItem = {
   body: string;
   image?: string;
   createdAt: string;
+  verified?: boolean;
 };
 
 export function ProductReviews({
@@ -86,7 +87,14 @@ export function ProductReviews({
               className="border border-[var(--line)] bg-[var(--surface)] p-4"
             >
               <div className="flex items-center justify-between gap-3">
-                <p className="font-medium">{review.author}</p>
+                <div>
+                  <p className="font-medium">{review.author}</p>
+                  {review.verified ? (
+                    <p className="mt-1 text-[11px] uppercase tracking-[0.12em] text-[var(--sage)]">
+                      Verified purchase
+                    </p>
+                  ) : null}
+                </div>
                 <p className="text-sm text-[var(--accent)]" aria-label={`${review.rating} stars`}>
                   {"★".repeat(review.rating)}
                   {"☆".repeat(5 - review.rating)}

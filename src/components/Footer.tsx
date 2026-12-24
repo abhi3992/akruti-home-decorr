@@ -70,6 +70,9 @@ export function Footer({
             <Link href="/reviews" className="hover:text-[var(--ink)]">
               Reviews
             </Link>
+            <Link href="/contact" className="hover:text-[var(--ink)]">
+              Contact
+            </Link>
             <Link href="/cart" className="hover:text-[var(--ink)]">
               Cart
             </Link>

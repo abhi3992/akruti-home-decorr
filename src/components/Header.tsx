@@ -5,11 +5,13 @@ import { useState } from "react";
 import { useCart } from "./CartProvider";
 import { useWishlist } from "./WishlistProvider";
 import { Logo } from "./Logo";
+import { SearchBox } from "./SearchBox";
 
 const links = [
   { href: "/shop", label: "Shop" },
   { href: "/about", label: "Our Story" },
   { href: "/reviews", label: "Reviews" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export function Header({ logoSrc }: { logoSrc?: string }) {
@@ -19,11 +21,16 @@ export function Header({ logoSrc }: { logoSrc?: string }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[var(--surface)]/95 backdrop-blur-sm">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:bg-white focus:px-3 focus:py-2"
+      >
+        Skip to content
+      </a>
       <div className="container-x flex items-center justify-between gap-3 py-2.5 sm:gap-4 sm:py-3">
         <Logo priority size="md" src={logoSrc} />
 
-        {/* Desktop nav from lg up — tablets use the hamburger */}
-        <nav className="hidden items-center gap-6 lg:flex xl:gap-8">
+        <nav className="hidden items-center gap-5 lg:flex xl:gap-7">
           {links.map((l) => (
             <Link
               key={l.href}
@@ -34,6 +41,7 @@ export function Header({ logoSrc }: { logoSrc?: string }) {
               {l.label}
             </Link>
           ))}
+          <SearchBox />
           <Link
             href="/wishlist"
             prefetch
@@ -68,6 +76,7 @@ export function Header({ logoSrc }: { logoSrc?: string }) {
             className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-[11px] uppercase tracking-[0.12em]"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
+            aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
           >
             {open ? "Close" : "Menu"}
@@ -76,8 +85,11 @@ export function Header({ logoSrc }: { logoSrc?: string }) {
       </div>
 
       {open && (
-        <div className="border-t border-[var(--line)] bg-[var(--surface)] lg:hidden">
+        <div id="mobile-menu" className="border-t border-[var(--line)] bg-[var(--surface)] lg:hidden">
           <div className="container-x flex flex-col gap-1 py-3">
+            <div className="pb-3">
+              <SearchBox compact />
+            </div>
             {links.map((l) => (
               <Link
                 key={l.href}

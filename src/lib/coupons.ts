@@ -4,6 +4,11 @@ export type Coupon = {
   label: string;
   /** public = safe to advertise; personal = share privately only */
   kind: "public" | "personal";
+  /**
+   * ISO date when the code stops working. Null means no end date is stored.
+   * Do not invent an expiry that the business has not set.
+   */
+  expiresAt: string | null;
 };
 
 /** Public New Year sale — advertise on the homepage. */
@@ -12,6 +17,7 @@ export const PUBLIC_NEW_YEAR_COUPON: Coupon = {
   percentOff: 10,
   label: "New Year sale — 10% off",
   kind: "public",
+  expiresAt: null,
 };
 
 /**
@@ -23,7 +29,33 @@ export const PERSONAL_GIFT_COUPON: Coupon = {
   percentOff: 15,
   label: "Personal gift — 15% off",
   kind: "personal",
+  expiresAt: null,
 };
+
+export function isCouponActive(coupon: Coupon, now = new Date()): boolean {
+  if (!coupon.expiresAt) return true;
+  const end = new Date(coupon.expiresAt);
+  if (Number.isNaN(end.getTime())) return true;
+  return now.getTime() <= end.getTime();
+}
+
+export function publicSaleIsLive(now = new Date()): boolean {
+  return isCouponActive(PUBLIC_NEW_YEAR_COUPON, now);
+}
+
+export function couponRules(coupon: Coupon): string[] {
+  const rules = [
+    `${coupon.percentOff}% off the order subtotal`,
+    "Enter the code at checkout. Listed product prices stay the same.",
+    "One code per order.",
+  ];
+  if (coupon.expiresAt) {
+    rules.push(`Valid through ${coupon.expiresAt}.`);
+  } else {
+    rules.push("No end date is recorded for this code.");
+  }
+  return rules;
+}
 
 const COUPONS: Coupon[] = [PUBLIC_NEW_YEAR_COUPON, PERSONAL_GIFT_COUPON];
 
@@ -53,6 +85,9 @@ export function applyCoupon(
   totalInPaise: number;
 } {
   const coupon = findCoupon(rawCode);
+  if (coupon && !isCouponActive(coupon)) {
+    throw new Error("That coupon code has expired.");
+  }
   if (!coupon) {
     if (normalizeCouponCode(rawCode)) {
       throw new Error("That coupon code is not valid.");
@@ -84,6 +119,9 @@ export function couponPreview(rawCode: string | null | undefined): {
   if (!code) return { ok: false, error: "Enter a coupon code." };
   const coupon = findCoupon(code);
   if (!coupon) return { ok: false, error: "That coupon code is not valid." };
+  if (!isCouponActive(coupon)) {
+    return { ok: false, error: "That coupon code has expired." };
+  }
   return {
     ok: true,
     code: coupon.code,

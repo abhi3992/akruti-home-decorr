@@ -1,13 +1,26 @@
-import { Suspense } from "react";
+import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { ShopCatalog } from "@/components/ShopCatalog";
 import { getCatalog } from "@/lib/catalog";
+import { parseShopFilters } from "@/lib/shop-query";
+import { publicSaleIsLive, PUBLIC_NEW_YEAR_COUPON } from "@/lib/coupons";
 
-/** Long ISR window — served from CDN; admin edits still bust cache via revalidatePath */
 export const revalidate = 3600;
-export const metadata = { title: "Shop" };
 
-export default async function ShopPage() {
+export const metadata: Metadata = {
+  title: "Shop",
+  description:
+    "Shop handblock bedsheets, dohars, quilts, towels, bathrobes and bedding from Akruti Home Decor.",
+  alternates: { canonical: "/shop" },
+};
+
+export default async function ShopPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const filters = parseShopFilters(params);
   const [products, catalog] = await Promise.all([
     prisma.product.findMany({
       where: { active: true },
@@ -22,6 +35,10 @@ export default async function ShopPage() {
         sizes: true,
         category: true,
         subcategory: true,
+        stock: true,
+        featured: true,
+        viewCount: true,
+        createdAt: true,
       },
     }),
     getCatalog(),
@@ -32,22 +49,24 @@ export default async function ShopPage() {
       <div className="mb-6 sm:mb-8">
         <p className="eyebrow">The collection</p>
         <h1 className="section-title mt-2">Shop all</h1>
-        <p className="mt-3 max-w-md text-sm leading-relaxed text-[var(--muted)]">
-          Flat 10% on every order this New Year. Use{" "}
-          <span className="font-[family-name:var(--font-display)] tracking-[0.08em] text-[var(--ink)]">
-            NEWYEAR10
-          </span>{" "}
-          at checkout.
-        </p>
+        {publicSaleIsLive() ? (
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--muted)]">
+            Flat {PUBLIC_NEW_YEAR_COUPON.percentOff}% on every order this New
+            Year. Use {PUBLIC_NEW_YEAR_COUPON.code} at checkout. Listed prices
+            stay the same until the code is applied. No end date is recorded for
+            this code.
+          </p>
+        ) : null}
       </div>
 
-      <Suspense
-        fallback={
-          <p className="py-8 text-sm text-[var(--muted)]">Loading shop…</p>
-        }
-      >
-        <ShopCatalog products={products} catalog={catalog} />
-      </Suspense>
+      <ShopCatalog
+        products={products.map((product) => ({
+          ...product,
+          createdAt: product.createdAt.toISOString(),
+        }))}
+        catalog={catalog}
+        filters={filters}
+      />
     </div>
   );
 }

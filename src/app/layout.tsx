@@ -7,7 +7,9 @@ import { AnalyticsPresenceBridge } from "@/components/AnalyticsPresenceBridge";
 import { NavigationProgress } from "@/components/NavigationProgress";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { WhatsAppSupport } from "@/components/WhatsAppSupport";
 import { getSiteImages, getSiteContent } from "@/lib/site-settings";
+import { publicSaleIsLive, PUBLIC_NEW_YEAR_COUPON } from "@/lib/coupons";
 
 const display = Libre_Baskerville({
   variable: "--font-display",
@@ -32,6 +34,21 @@ export const metadata: Metadata = {
   },
   description:
     "Handblock bedsheets, dohars, quilts, robes and home textiles — made with the craft we grew up with.",
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    siteName: "Akruti Home Decor",
+    title: "Akruti Home Decor",
+    description:
+      "Handblock bedsheets, dohars, quilts, robes and home textiles — made with the craft we grew up with.",
+    url: "https://www.akrutihomedecor.com",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Akruti Home Decor",
+    description:
+      "Handblock bedsheets, dohars, quilts, robes and home textiles — made with the craft we grew up with.",
+  },
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -61,11 +78,14 @@ export default async function RootLayout({
           <WishlistProvider>
             <AnalyticsPresenceBridge />
             <NavigationProgress />
-            <div className="announcement">
-              The New Year edit · Flat 10% · NEWYEAR10
-            </div>
+            {publicSaleIsLive() ? (
+              <div className="announcement">
+                The New Year edit · Flat {PUBLIC_NEW_YEAR_COUPON.percentOff}% ·{" "}
+                {PUBLIC_NEW_YEAR_COUPON.code} at checkout
+              </div>
+            ) : null}
             <Header logoSrc={images.logoImage} />
-            <main>{children}</main>
+            <main id="main">{children}</main>
             <Footer
               logoSrc={images.logoImage}
               tagline={content.footerTagline}
@@ -73,6 +93,7 @@ export default async function RootLayout({
               instagramUrl={content.instagramUrl}
               whatsappNumber={content.whatsappNumber}
             />
+            <WhatsAppSupport phone={content.whatsappNumber} />
           </WishlistProvider>
         </CartProvider>
       </body>

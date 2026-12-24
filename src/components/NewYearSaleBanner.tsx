@@ -2,11 +2,18 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { PUBLIC_NEW_YEAR_COUPON, writeStoredCoupon } from "@/lib/coupons";
+import {
+  PUBLIC_NEW_YEAR_COUPON,
+  couponRules,
+  publicSaleIsLive,
+  writeStoredCoupon,
+} from "@/lib/coupons";
 
 export function NewYearSaleBanner() {
   const [copied, setCopied] = useState(false);
   const code = PUBLIC_NEW_YEAR_COUPON.code;
+  if (!publicSaleIsLive()) return null;
+  const rules = couponRules(PUBLIC_NEW_YEAR_COUPON);
 
   async function saveCode() {
     writeStoredCoupon(code);
@@ -29,9 +36,14 @@ export function NewYearSaleBanner() {
           </h2>
           <span className="mx-auto mt-6 block h-px w-12 bg-[var(--accent)]" />
           <p className="mx-auto mt-6 max-w-sm text-sm leading-relaxed text-[var(--muted)]">
-            A private thank-you from the workshop. Keep the code, then offer it
-            when you checkout.
+            Keep the code, then offer it when you checkout. Listed prices stay
+            the same until the code is applied.
           </p>
+          <ul className="mx-auto mt-4 max-w-sm space-y-1 text-left text-xs leading-relaxed text-[var(--muted)]">
+            {rules.map((rule) => (
+              <li key={rule}>{rule}</li>
+            ))}
+          </ul>
 
           <button
             type="button"

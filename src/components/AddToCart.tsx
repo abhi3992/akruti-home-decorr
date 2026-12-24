@@ -94,8 +94,12 @@ export function AddToCart({ product, image, sizes }: Props) {
 
   return (
     <div className="space-y-5">
-      <p className="text-sm font-medium text-emerald-700">
-        ✓ {product.stock} in stock
+      <p
+        className={`text-sm font-medium ${
+          product.stock > 0 ? "text-emerald-700" : "text-[var(--muted)]"
+        }`}
+      >
+        {product.stock > 0 ? `✓ ${product.stock} in stock` : "Out of stock"}
       </p>
       <div>
         <p className="mb-2 text-[11px] uppercase tracking-[0.14em] text-[var(--muted)]">

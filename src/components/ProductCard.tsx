@@ -14,6 +14,7 @@ type ProductCardProps = {
   images: string;
   fabric: string;
   sizes: string;
+  stock?: number;
 };
 
 export function ProductCard({
@@ -24,6 +25,7 @@ export function ProductCard({
   images,
   fabric,
   sizes,
+  stock,
 }: ProductCardProps) {
   const { addItem } = useCart();
   const { toggle, has } = useWishlist();
@@ -85,9 +87,13 @@ export function ProductCard({
           {name}
         </Link>
         <p className="mt-1 text-sm font-medium">{formatINR(priceInPaise)}</p>
+        {stock === 0 ? (
+          <p className="mt-1 text-xs text-[var(--muted)]">Out of stock</p>
+        ) : null}
         <button
           type="button"
-          className="btn btn-outline mt-3 hidden min-h-10 w-full px-2 py-2 text-[10px] sm:mt-auto sm:inline-flex sm:min-h-11 sm:text-[11px]"
+          disabled={stock === 0}
+          className="btn btn-outline mt-3 hidden min-h-10 w-full px-2 py-2 text-[10px] disabled:opacity-40 sm:mt-auto sm:inline-flex sm:min-h-11 sm:text-[11px]"
           onClick={() =>
             addItem({
               productId: id,
@@ -99,7 +105,7 @@ export function ProductCard({
             })
           }
         >
-          Add to cart
+          {stock === 0 ? "Out of stock" : "Add to cart"}
         </button>
       </div>
     </article>

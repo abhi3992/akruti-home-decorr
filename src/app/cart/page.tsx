@@ -11,6 +11,7 @@ import {
 import { discountPaise } from "@/lib/coupons";
 import { formatINR, isExternalImage } from "@/lib/utils";
 import { normalizeCustomName } from "@/lib/name-print";
+import { ShippingNote } from "@/components/ShippingNote";
 
 export default function CartPage() {
   const { items, updateQty, removeItem, subtotalPaise } = useCart();
@@ -162,9 +163,7 @@ export default function CartPage() {
               <span>{formatINR(payablePaise)}</span>
             </div>
           </div>
-          <p className="mt-2 text-xs text-[var(--muted)]">
-            Shipping confirmed when we pack your order.
-          </p>
+          <ShippingNote className="mt-2" />
           <Link
             href="/checkout"
             className="btn btn-dark mt-6 flex min-h-12 w-full items-center justify-center"
